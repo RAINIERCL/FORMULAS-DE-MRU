@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Desk Racer · Cinemática</title>
+    <meta name="description" content="Juego 3D de carreras sobre escritorio con gráfica en tiempo real de velocidad, distancia y tiempo." />
+    <meta property="og:title" content="Desk Racer · Cinemática" />
+    <meta property="og:description" content="Juego 3D de carreras sobre escritorio con gráfica en tiempo real de velocidad, distancia y tiempo." />
+    <meta name="theme-color" content="#0b0c10" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Desk Racer" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Orbitron:ital,wght@0,600;0,700;0,800;0,900;1,700;1,800;1,900&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <!-- 3D WebGL Canvas Mount -->
+    <div id="canvas-container"></div>
+
+    <!-- Helmet Visor Overlay (Visible in Camera 2: Helmet Visor POV — Clean, no top chip) -->
+    <div id="helmet-visor-overlay" class="hidden">
+      <div class="visor-vignette"></div>
+    </div>
+
+    <!-- Subtle Corner Vignette Behind HUD Elements (Visible in Camera Views 1 & 2) -->
+    <div id="hud-corner-vignette"></div>
+
+    <!-- Streamlined HUD Overlay -->
+    <div id="hud-root">
+      <!-- Top Row: Clickable "Desk Racer" Title (Top-Left) & Lap Counter/Timer + Mute Icon (Top-Right) -->
+      <header class="hud-top-bar">
+        <div class="hud-top-left-stack">
+          <div class="hud-brand-row">
+            <div
+              id="hud-brand-logo"
+              class="hud-brand-title"
+              role="button"
+              tabindex="0"
+              title="Abrir menú y controles"
+            >Desk Racer</div>
+          </div>
+
+          <div class="hud-cam-toolbar" role="group" aria-label="Vistas de cámara (teclas 1 a 4)">
+            <button type="button" class="hud-cam-btn cam-pill active" data-cam="1" title="Vista Persecución (1)">
+              <span class="hud-cam-num">1</span><span>Persecución</span>
+            </button>
+            <button type="button" class="hud-cam-btn cam-pill" data-cam="2" title="Vista Cabina 1ª Persona (2)">
+              <span class="hud-cam-num">2</span><span>Cabina</span>
+            </button>
+            <button type="button" class="hud-cam-btn cam-pill" data-cam="3" title="Vista Escritorio Completa con órbita libre (3)">
+              <span class="hud-cam-num">3</span><span>Escritorio</span>
+            </button>
+            <button type="button" class="hud-cam-btn cam-pill" data-cam="4" title="Vista Dron de seguimiento (4)">
+              <span class="hud-cam-num">4</span><span>Dron</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hud-settings-anchor">
+          <div class="hud-top-right-row">
+
+            <!-- Top-Right MRU Quick Actions (Visible in Autopista MRU — ONE Single Main Menu) -->
+            <div id="mru-top-actions" class="mru-top-actions" role="group" aria-label="Acciones de la carrera">
+              <button id="btn-mru-analyze" class="mru-top-btn is-analyze" type="button" title="Terminar y ver la gráfica completa">
+                📈 Ver Gráfica
+              </button>
+              <button id="btn-mru-run-inline" class="mru-top-btn" type="button" title="Pausar carrera (P o Esc)">
+                ⏸ Pausa
+              </button>
+              <button id="btn-mru-open-menu" class="mru-top-btn is-menu" type="button" title="Volver al Menú Principal">
+                🏠 Menú Principal
+              </button>
+              <button id="btn-manual-hud" class="mru-top-btn is-manual" type="button" title="Abrir Manual Profesional (HTML y PDF)">
+                📖 Manual
+              </button>
+            </div>
+
+            <!-- Top-Right PWA Install Button (Auto-hides in standalone mode) -->
+            <button
+              id="btn-pwa-install-hud"
+              class="hud-pwa-btn"
+              type="button"
+              data-pwa-install-btn
+              aria-label="Instalar aplicación"
+              title="Instalar aplicación"
+            >
+              <svg class="pwa-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span class="pwa-install-label">Instalar app</span>
+            </button>
+
+            <!-- Top-Right Battery Saver Toggle (30 FPS + 1x GPU + Single-Pass) -->
+            <button
+              id="btn-eco-mode"
+              class="hud-eco-btn is-eco"
+              type="button"
+              aria-pressed="true"
+              title="Modo Ahorro de Batería (reduce consumo de GPU/batería)"
+            >
+              <span class="eco-btn-icon" aria-hidden="true">🔋</span>
+              <span class="eco-btn-label">Ahorro</span>
+            </button>
+
+            <!-- Top-Right Mute / Unmute Sound Icon Button -->
+            <button
+              id="btn-mute-sound"
+              class="hud-mute-btn is-muted"
+              type="button"
+              aria-label="Toggle Sound (M)"
+              title="Toggle Sound (M)"
+            >
+              <!-- Speaker Unmuted Icon -->
+              <svg id="icon-sound-on" class="mute-svg hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <!-- Speaker Muted Icon -->
+              <svg id="icon-sound-off" class="mute-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Top-Right BIG Live LaTeX-Style MRU Formula Card (Collapsible on small screens) -->
+      <aside
+        id="mru-live-formula-card"
+        class="mru-live-formula-card"
+        aria-label="Fórmula MRU en tiempo real"
+        aria-live="polite"
+      >
+        <div class="mru-live-formula-head">
+          <div id="mru-live-formula-tag" class="mru-live-formula-tag">DISTANCIA · PROPORCIÓN DIRECTA</div>
+          <button
+            id="btn-formula-card-toggle"
+            class="mru-formula-toggle-btn"
+            type="button"
+            aria-expanded="true"
+            title="Ocultar o mostrar tarjeta de fórmula"
+          >Ocultar</button>
+        </div>
+        <div class="mru-live-formula-body">
+          <div id="mru-live-formula-eq" class="mru-live-formula-eq"></div>
+          <div class="mru-live-formula-meta">
+            <div id="mru-live-formula-const" class="mru-live-meta-row is-const">🔒 Constante: v = 20 m/s</div>
+            <div id="mru-live-formula-change" class="mru-live-meta-row is-change">↑ Cambia: t = 0 s ⇒ d = 0 m</div>
+          </div>
+          <div id="mru-live-formula-compare" class="mru-live-formula-compare"></div>
+        </div>
+      </aside>
+
+      <!-- Live Segmented Kinematics Graph Panel (Proporcionalidad Directa e Inversa) -->
+      <section
+        id="kinematics-panel"
+        class="kinematics-panel"
+        aria-label="Gráfica de cinemática en tiempo real"
+      >
+        <div class="kinematics-header">
+          <span class="kinematics-title">Gráfica · MRU</span>
+
+          <div class="kinematics-actions">
+            <div id="kinematics-dropdown-wrap" class="kinematics-dropdown-wrap">
+              <button
+                id="btn-kinematics-menu"
+                class="kin-btn kin-btn-menu"
+                type="button"
+                aria-haspopup="true"
+                aria-expanded="false"
+                aria-controls="kinematics-menu-popover"
+              >
+                <span id="kinematics-menu-summary">Variables: d·v·t</span>
+                <svg class="kin-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 8 10 12 14 8"></polyline>
+                </svg>
+              </button>
+
+              <div id="kinematics-menu-popover" class="kinematics-popover hidden" role="menu" aria-label="Seleccionar variables a graficar">
+                <div class="kin-pop-heading">Elige 1, 2 o las 3 variables</div>
+
+                <label class="kin-check-row">
+                  <input id="chk-var-distance" type="checkbox" checked />
+                  <span class="kin-swatch kin-swatch-d" aria-hidden="true"></span>
+                  <span class="kin-check-text">Distancia (d · m)</span>
+                </label>
+
+                <label class="kin-check-row">
+                  <input id="chk-var-speed" type="checkbox" checked />
+                  <span class="kin-swatch kin-swatch-v" aria-hidden="true"></span>
+                  <span class="kin-check-text">Velocidad (v · m/s)</span>
+                </label>
+
+                <label class="kin-check-row">
+                  <input id="chk-var-time" type="checkbox" checked />
+                  <span class="kin-swatch kin-swatch-t" aria-hidden="true"></span>
+                  <span class="kin-check-text">Tiempo (t · s)</span>
+                </label>
+
+                <div class="kin-presets-row" role="group" aria-label="Combinaciones rápidas">
+                  <button type="button" class="kin-preset-btn is-active" data-kin-preset="all">Las 3</button>
+                  <button type="button" class="kin-preset-btn" data-kin-preset="dv">d + v</button>
+                  <button type="button" class="kin-preset-btn" data-kin-preset="d">d</button>
+                  <button type="button" class="kin-preset-btn" data-kin-preset="v">v</button>
+                  <button type="button" class="kin-preset-btn" data-kin-preset="t">t</button>
+                </div>
+              </div>
+            </div>
+
+            <button
+              id="btn-kinematics-fullscreen"
+              class="kin-btn kin-btn-fullscreen"
+              type="button"
+              title="Ver gráfica en pantalla completa"
+            >⤢ Pantalla Completa</button>
+
+            <button
+              id="btn-kinematics-clear"
+              class="kin-btn"
+              type="button"
+              title="Reiniciar gráfica"
+            >Limpiar</button>
+
+            <button
+              id="btn-kinematics-toggle"
+              class="kin-btn"
+              type="button"
+              aria-expanded="true"
+              title="Mostrar u ocultar gráfica"
+            >
+              <span id="kinematics-toggle-label">Ocultar</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="kinematics-body">
+          <div class="kin-tabs" role="tablist" aria-label="Tipo de gráfica">
+            <button
+              id="btn-kin-tab-direct"
+              class="kin-tab-btn is-active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+            >Directa: d = v·t</button>
+            <button
+              id="btn-kin-tab-inverse"
+              class="kin-tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+            >Inversa: t = d/v</button>
+          </div>
+
+          <div id="kinematics-readout" class="kinematics-readout"></div>
+          <div class="kin-zoom-bar" role="group" aria-label="Zoom y puntos en la gráfica">
+            <button id="btn-kin-zoom-in" class="kin-zoom-btn" type="button" title="Acercar gráfica">🔍+</button>
+            <button id="btn-kin-zoom-out" class="kin-zoom-btn" type="button" title="Alejar gráfica">🔍−</button>
+            <button id="btn-kin-zoom-reset" class="kin-zoom-btn" type="button" title="Restablecer zoom">1:1</button>
+            <button id="btn-kin-pins-clear" class="kin-zoom-btn is-pins hidden" type="button" title="Borrar puntos marcados">📍 Borrar (0)</button>
+            <span id="kin-pin-hint" class="kin-pin-hint">Rueda / 2 dedos = zoom · Clic = punto</span>
+          </div>
+          <div class="kinematics-canvas-wrap">
+            <canvas id="kinematics-canvas"></canvas>
+          </div>
+          <div id="kinematics-slope" class="kinematics-slope">Directa: d = v · t · Pulsa Iniciar</div>
+          <div id="kinematics-trials-list" class="kinematics-trials-list hidden"></div>
+        </div>
+      </section>
+
+      <!-- Prominent 5-Lives + Score & Blue Rings HUD Banner (Top-Center during Autopista MRU) -->
+      <div id="mru-lives-hud" class="mru-lives-hud" aria-label="Vidas y puntos" aria-live="polite">
+        <span class="mru-lives-label">VIDAS</span>
+        <div id="mru-lives-hearts" class="mru-lives-hearts" aria-hidden="true"></div>
+        <span id="mru-lives-count" class="mru-lives-count">5/5</span>
+        <span class="mru-hud-divider" aria-hidden="true"></span>
+        <span id="mru-hud-rings" class="mru-hud-rings" title="Círculos azules recolectados">🔵 0</span>
+        <span id="mru-hud-score" class="mru-hud-score" title="Puntos acumulados">⭐ 0 pts</span>
+        <span id="mru-hud-combo" class="mru-hud-combo hidden" title="Multiplicador de combo">x2</span>
+      </div>
+
+      <!-- Live Pursuit Radar HUD (Visible only in Modo Persecución: Jugador vs. Policía) -->
+      <div id="mru-pursuit-hud" class="mru-pursuit-hud hidden" aria-label="Distancia de la patrulla de policía" aria-live="polite">
+        <span id="mru-pursuit-badge" class="mru-pursuit-badge">POLICÍA</span>
+        <div class="mru-pursuit-track" aria-hidden="true">
+          <div id="mru-pursuit-police-dot" class="mru-pursuit-dot is-police" style="left: 10%"></div>
+          <div id="mru-pursuit-player-dot" class="mru-pursuit-dot is-player" style="left: 82%"></div>
+        </div>
+        <span id="mru-pursuit-gap-text" class="mru-pursuit-gap">A 200 m · vₚ = 40 m/s</span>
+      </div>
+
+      <!-- 3D-Projected Arcade Pickup Popups Layer (+150, +1 ♥ VIDA, COMBO x2, ¡SALTO!) -->
+      <div id="mru-fx-layer" class="mru-fx-layer" aria-hidden="true"></div>
+
+      <!-- Compact Event Toast (Sector Level-Up / Combo / Lives feedback) -->
+      <div id="mru-toast-banner" class="mru-toast-banner hidden" aria-live="polite"></div>
+
+      <!-- Dramatic 3D Police Arrest Banner (Visible during the 3-second box-in intercept sequence) -->
+      <div id="mru-arrest-banner" class="mru-arrest-banner hidden" role="status" aria-live="assertive">
+        <div class="mru-arrest-lights" aria-hidden="true">
+          <span class="mru-arrest-bulb is-red"></span>
+          <span class="mru-arrest-bulb is-blue"></span>
+          <span class="mru-arrest-bulb is-red"></span>
+          <span class="mru-arrest-bulb is-blue"></span>
+        </div>
+        <div class="mru-arrest-title">¡ALTO! DETENIDO POR LA POLICÍA</div>
+        <div id="mru-arrest-sub" class="mru-arrest-sub">Punto de alcance: t = 0.0 s · d = 0 m · Abriendo gráfica...</div>
+      </div>
+
+      <!-- Touch/Mobile Controls for Straight MRU Highway (Auto-shown on touch/mobile/tablet) -->
+      <div id="mru-steer-controls" class="mru-steer-controls" aria-label="Controles táctiles de dirección y salto">
+        <button
+          id="btn-mru-steer-left"
+          class="mru-steer-pad"
+          type="button"
+          data-mru-steer="left"
+          aria-label="Mover a la izquierda (A o Flecha Izquierda)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>IZQ</span>
+        </button>
+
+        <button
+          id="btn-mru-jump"
+          class="mru-steer-pad mru-jump-pad"
+          type="button"
+          aria-label="Saltar barreras bajas (Espacio)"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="18 15 12 9 6 15"></polyline>
+          </svg>
+          <span>SALTAR</span>
+        </button>
+
+        <button
+          id="btn-mru-steer-right"
+          class="mru-steer-pad"
+          type="button"
+          data-mru-steer="right"
+          aria-label="Mover a la derecha (D o Flecha Derecha)"
+        >
+          <span>DER</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Minimal Floating Speed Strip (Shown ONLY in Persecución Libre so player can accelerate/brake cleanly) -->
+      <div id="mru-free-speed-bar" class="mru-free-speed-bar hidden" role="group" aria-label="Acelerar o frenar en Persecución Libre">
+        <span class="mru-live-speed-label">Velocidad (↑/↓):</span>
+        <button id="btn-mru-speed-down" type="button" class="mru-spd-step-btn" title="Bajar velocidad (↓ o S)">−</button>
+        <div id="mru-live-speed-chips" class="mru-live-speed-chips"></div>
+        <button id="btn-mru-speed-up" type="button" class="mru-spd-step-btn is-boost" title="Acelerar (↑ o W)">+ Acelerar</button>
+      </div>
+
+      <!-- Post-Run Single-Formula Middle-School Graph Laboratory (Shows ONLY the chosen formula's graph) -->
+      <div
+        id="mru-result-overlay"
+        class="mru-result-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mru-result-title"
+      >
+        <div class="mru-analysis-card">
+          <header class="mru-analysis-header">
+            <div class="mru-analysis-title-group">
+              <div id="mru-analysis-eyebrow" class="mru-analysis-eyebrow">FÓRMULA DE DISTANCIA · PROPORCIÓN DIRECTA</div>
+              <h2 id="mru-result-title" class="mru-analysis-title">ANÁLISIS DE TU GRÁFICA: DISTANCIA vs. TIEMPO</h2>
+              <p id="mru-result-subtitle" class="mru-analysis-subtitle"></p>
+            </div>
+          </header>
+
+          <!-- Clean 3-Tab Switcher so Graph, Table, and Lessons each fill the screen with large text -->
+          <nav class="mru-result-tabs" role="tablist" aria-label="Secciones del análisis">
+            <button type="button" class="mru-rtab-btn is-active" data-rtab="graph" role="tab" aria-selected="true">
+              📈 Gráfica
+            </button>
+            <button type="button" class="mru-rtab-btn" data-rtab="table" role="tab" aria-selected="false">
+              📋 Tabla de datos
+            </button>
+            <button type="button" class="mru-rtab-btn" data-rtab="lessons" role="tab" aria-selected="false">
+              💡 ¿Qué aprendiste?
+            </button>
+          </nav>
+
+          <div class="mru-analysis-scroll-body">
+            <!-- Hero LaTeX-style Equation & Verdict Banner (Always visible at top of results) -->
+            <section id="mru-analysis-hero-formula" class="mru-hero-formula-box" aria-label="Fórmula aplicada con tus resultados"></section>
+
+            <!-- TAB 1: Gráfica interactiva + Deslizador -->
+            <div class="mru-rtab-panel is-active" data-rtab-panel="graph" role="tabpanel">
+              <section class="mru-single-graph-panel" aria-label="Gráfica matemática de tu carrera">
+                <div class="mru-graph-panel-head">
+                  <div class="mru-graph-panel-titles">
+                    <span id="mru-single-graph-title" class="mru-graph-panel-title">Gráfica Distancia vs. Tiempo</span>
+                    <span id="mru-single-graph-eq" class="mru-graph-panel-eq"></span>
+                  </div>
+                  <div class="mru-graph-head-actions">
+                    <button
+                      id="btn-mru-inline-quiz"
+                      type="button"
+                      class="mru-graph-theme-btn mru-quiz-toggle-btn"
+                      title="Oculta las velocidades para que los alumnos descifren la gráfica y las calculen"
+                    >
+                      Modo Reto (Ocultar v)
+                    </button>
+                    <button
+                      id="btn-mru-inline-theme"
+                      type="button"
+                      class="mru-graph-theme-btn"
+                      title="Cambiar entre fondo blanco (ideal para cañón) y fondo oscuro"
+                    >
+                      Fondo Oscuro
+                    </button>
+                    <button
+                      id="btn-mru-expand-inline"
+                      type="button"
+                      class="mru-graph-expand-btn is-projector-cta"
+                      aria-label="Proyectar gráfica en pantalla completa para cañón"
+                    >
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="4" width="20" height="12" rx="2"></rect>
+                        <line x1="8" y1="20" x2="16" y2="20"></line>
+                        <line x1="12" y1="16" x2="12" y2="20"></line>
+                      </svg>
+                      <span>⤢ Pantalla Completa</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="mru-graph-zoom-toolbar" role="group" aria-label="Zoom y marcador de coordenadas">
+                  <div class="mru-gz-btns">
+                    <button id="btn-mru-g-zoom-in" type="button" class="mru-gz-btn" title="Acercar gráfica (rueda del ratón o pellizco)">🔍+</button>
+                    <button id="btn-mru-g-zoom-out" type="button" class="mru-gz-btn" title="Alejar gráfica">🔍−</button>
+                    <button id="btn-mru-g-zoom-reset" type="button" class="mru-gz-btn" title="Ver gráfica completa">1:1</button>
+                    <button id="btn-mru-g-pins-clear" type="button" class="mru-gz-btn is-pins" disabled title="Borrar todos los puntos colocados">📍 Borrar (0)</button>
+                  </div>
+                  <span id="mru-g-coord-readout" class="mru-gz-coord">Rueda / 2 dedos = zoom · Arrastra = mover · Clic = punto (x, y)</span>
+                </div>
+                <canvas
+                  id="mru-analysis-canvas-main"
+                  class="mru-single-graph-canvas"
+                  title="Usa la rueda del ratón o pellizca con 2 dedos para hacer zoom · Arrastra para mover · Clic para marcar (x, y)"
+                ></canvas>
+                <div id="mru-inline-sector-chips" class="mru-inline-sector-chips"></div>
+                <p class="mru-graph-panel-hint">
+                  Haz zoom directamente con la <strong>rueda del mouse</strong> o <strong>pellizcando con 2 dedos</strong> en celular. Arrastra para moverte, haz clic para marcar coordenadas exactas (x, y) y doble clic para volver a 1:1.
+                </p>
+              </section>
+
+              <section id="mru-analysis-scrubber-bar" class="mru-analysis-scrubber-bar" aria-label="Inspector interactivo de tiempo">
+                <div class="mru-scrubber-top">
+                  <label for="mru-analysis-scrubber" class="mru-scrubber-label">
+                    RECORRE TU GRÁFICA SEGUNDO A SEGUNDO
+                  </label>
+                  <div id="mru-analysis-scrub-readout" class="mru-scrubber-readout">
+                    Mueve el deslizador para ver el valor exacto en cada segundo.
+                  </div>
+                </div>
+                <input
+                  id="mru-analysis-scrubber"
+                  class="mru-scrubber-range"
+                  type="range"
+                  min="0"
+                  max="10"
+                  step="0.1"
+                  value="0"
+                />
+              </section>
+            </div>
+
+            <!-- TAB 2: Tabla de datos con letra grande -->
+            <div class="mru-rtab-panel" data-rtab-panel="table" role="tabpanel">
+              <div class="mru-analysis-block">
+                <div class="mru-analysis-block-head">
+                  <h3 id="mru-table-heading">Tus datos de la carrera</h3>
+                  <span id="mru-table-hint" class="mru-analysis-block-hint">Valores reales obtenidos al jugar</span>
+                </div>
+                <div id="mru-analysis-sectors" class="mru-sectors-list"></div>
+              </div>
+            </div>
+
+            <!-- TAB 3: Explicación sencilla con letra grande -->
+            <div class="mru-rtab-panel" data-rtab-panel="lessons" role="tabpanel">
+              <div class="mru-analysis-block">
+                <div class="mru-analysis-block-head">
+                  <h3>¿Qué aprendiste con tu gráfica?</h3>
+                  <span class="mru-analysis-block-hint">Explicación sencilla · 2º y 3º de secundaria</span>
+                </div>
+                <div id="mru-simple-lessons" class="mru-simple-lessons"></div>
+              </div>
+            </div>
+          </div>
+
+          <footer class="mru-analysis-footer is-clean-footer">
+            <div class="mru-analysis-footer-right">
+              <button id="btn-mru-back-verdict" class="mru-reset-btn hidden" type="button">🏆 Ver Resultado</button>
+              <button id="btn-mru-next" class="mru-run-btn" type="button">Jugar de Nuevo</button>
+              <button id="btn-mru-retry" class="mru-reset-btn" type="button">🏠 Menú Principal</button>
+            </div>
+          </footer>
+        </div>
+      </div>
+
+      <!-- Classroom Fullscreen Projector Mode ("Modo Proyectar · Cañón") -->
+      <div
+        id="mru-graph-zoom-overlay"
+        class="mru-graph-zoom-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mru-zoom-title"
+      >
+        <div id="mru-zoom-card" class="mru-zoom-card is-projector-light">
+          <header class="mru-zoom-header">
+            <div class="mru-zoom-title-group">
+              <span class="mru-zoom-mode-badge">MODO PROYECTAR · CAÑÓN</span>
+              <h3 id="mru-zoom-title" class="mru-zoom-title">Gráfica Distancia vs. Tiempo</h3>
+            </div>
+            <div id="mru-zoom-eq" class="mru-zoom-eq" aria-label="Fórmula en LaTeX"></div>
+            <div class="mru-zoom-actions">
+              <button id="btn-mru-zoom-quiz" class="mru-zoom-tool-btn mru-quiz-toggle-btn" type="button" title="Oculta los resultados para que los alumnos descifren la gráfica">
+                Modo Reto (Ocultar v)
+              </button>
+              <button id="btn-mru-zoom-theme" class="mru-zoom-tool-btn" type="button" title="Alternar entre fondo blanco (cañón) y fondo oscuro">
+                Fondo Oscuro
+              </button>
+              <button id="btn-mru-zoom-fullscreen" class="mru-zoom-tool-btn is-fs-btn" type="button" title="Expandir gráfica a pantalla completa">
+                ⤢ Pantalla Completa
+              </button>
+              <button id="btn-mru-zoom-close" class="mru-zoom-close-btn" type="button" aria-label="Salir de modo proyección">
+                ✕ Salir
+              </button>
+            </div>
+          </header>
+
+          <div class="mru-graph-zoom-toolbar is-projector-bar" role="group" aria-label="Zoom y marcador de coordenadas en proyección">
+            <div class="mru-gz-btns">
+              <button id="btn-mru-z-zoom-in" type="button" class="mru-gz-btn" title="Acercar gráfica">🔍+</button>
+              <button id="btn-mru-z-zoom-out" type="button" class="mru-gz-btn" title="Alejar gráfica">🔍−</button>
+              <button id="btn-mru-z-zoom-reset" type="button" class="mru-gz-btn" title="Ver gráfica completa">1:1</button>
+              <button id="btn-mru-z-pins-clear" type="button" class="mru-gz-btn is-pins" disabled title="Borrar todos los puntos colocados">📍 Borrar (0)</button>
+            </div>
+            <span id="mru-z-coord-readout" class="mru-gz-coord">Rueda / 2 dedos = zoom · Arrastra = mover · Clic = punto (x, y)</span>
+          </div>
+
+          <div class="mru-zoom-canvas-wrap">
+            <canvas id="mru-zoom-canvas" class="mru-zoom-canvas"></canvas>
+          </div>
+
+          <div class="mru-zoom-controls">
+            <div id="mru-zoom-sector-chips" class="mru-zoom-sector-chips"></div>
+            <div id="mru-zoom-scrubber-wrap" class="mru-zoom-scrubber-wrap">
+              <div id="mru-zoom-scrub-readout" class="mru-scrubber-readout"></div>
+              <input
+                id="mru-zoom-scrubber"
+                class="mru-scrubber-range"
+                type="range"
+                min="0"
+                max="10"
+                step="1"
+                value="0"
+              />
+            </div>
+            <p id="mru-zoom-hint" class="mru-zoom-hint"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Persistent Win / Loss Forecast Verdict Overlay (NEVER auto-closes; stays visible until user clicks an option!) -->
+      <div
+        id="mru-verdict-overlay"
+        class="welcome-dialog-overlay mru-verdict-overlay hidden"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="mru-verdict-headline"
+      >
+        <div id="mru-verdict-card" class="mru-verdict-card is-loss">
+          <div id="mru-verdict-badge" class="mru-verdict-badge" aria-hidden="true">🚨</div>
+          <div id="mru-verdict-eyebrow" class="mru-verdict-eyebrow">MODO PERSECUCIÓN · RESULTADO DE TU PRONÓSTICO</div>
+          <h2 id="mru-verdict-headline" class="mru-verdict-headline">¡PERDISTE!</h2>
+          <p id="mru-verdict-subhead" class="mru-verdict-subhead">NO SE CUMPLIÓ TU PRONÓSTICO</p>
+
+          <div class="mru-verdict-compare">
+            <div class="mru-verdict-col is-pred">
+              <span id="mru-verdict-pred-label" class="mru-verdict-col-label">TU PRONÓSTICO</span>
+              <strong id="mru-verdict-pred-val" class="mru-verdict-col-val">—</strong>
+              <span id="mru-verdict-pred-note" class="mru-verdict-col-note"></span>
+            </div>
+            <div class="mru-verdict-vs" aria-hidden="true">VS</div>
+            <div class="mru-verdict-col is-real">
+              <span id="mru-verdict-real-label" class="mru-verdict-col-label">LO QUE PASÓ EN LA CARRERA</span>
+              <strong id="mru-verdict-real-val" class="mru-verdict-col-val">—</strong>
+              <span id="mru-verdict-real-note" class="mru-verdict-col-note"></span>
+            </div>
+          </div>
+
+          <div id="mru-verdict-detail" class="mru-verdict-detail"></div>
+          <div id="mru-verdict-math" class="mru-verdict-math"></div>
+
+          <div class="mru-verdict-actions">
+            <button id="btn-verdict-graph" class="mru-verdict-btn is-primary" type="button">
+              📊 Ver Gráfica y Análisis
+            </button>
+            <button id="btn-verdict-retry" class="mru-verdict-btn is-retry" type="button">
+              ↺ Jugar de Nuevo
+            </button>
+            <button id="btn-verdict-menu" class="mru-verdict-btn is-menu" type="button">
+              🏠 Menú Principal
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Pause Dialog (P / Esc / Pausar): Resume, Restart, or Return straight to the ONE Main Menu -->
+      <div id="mru-pause-overlay" class="welcome-dialog-overlay mru-pause-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="mru-pause-title">
+        <div class="welcome-dialog-card mru-pause-card">
+          <div class="welcome-eyebrow">CARRERA EN PAUSA</div>
+          <h2 id="mru-pause-title" class="mru-pause-title">PAUSA</h2>
+          <p class="mru-pause-sub">¿Qué quieres hacer ahora?</p>
+          <div class="mru-pause-actions">
+            <button id="btn-pause-resume" class="mru-pause-btn is-primary" type="button">▶ Reanudar carrera</button>
+            <button id="btn-pause-restart" class="mru-pause-btn" type="button">↺ Reiniciar esta carrera</button>
+            <button id="btn-pause-main-menu" class="mru-pause-btn is-menu" type="button">🏠 Ir al Menú Principal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Welcome & Large-Text 3-Tab Classroom Start Dialog (1 Tab Visible at a Time — Great for Desktop & Mobile) -->
+      <div id="welcome-dialog-overlay" class="welcome-dialog-overlay">
+        <div class="welcome-dialog-card welcome-classroom-card" role="dialog" aria-labelledby="welcome-title">
+          <div class="welcome-head-compact">
+            <div class="welcome-eyebrow">LABORATORIO DE FÍSICA · SECUNDARIA (MRU)</div>
+            <h1 id="welcome-title" class="welcome-title">CARRERA MRU</h1>
+          </div>
+
+          <!-- BARRA DE PESTAÑAS GRANDES (1. Modalidad · 2. Fórmula · 3. Datos) -->
+          <nav class="welcome-tabs-bar" role="tablist" aria-label="Pasos de configuración">
+            <button id="wtab-btn-1" type="button" class="welcome-tab-btn is-active" data-wtab="1" role="tab" aria-selected="true">
+              <span class="wtab-top"><span class="wtab-num">1</span> Modalidad</span>
+              <span id="wtab-val-1" class="wtab-val">Solo · 1 Auto</span>
+            </button>
+            <button id="wtab-btn-2" type="button" class="welcome-tab-btn" data-wtab="2" role="tab" aria-selected="false">
+              <span class="wtab-top"><span class="wtab-num">2</span> Fórmula</span>
+              <span id="wtab-val-2" class="wtab-val">d = v · t</span>
+            </button>
+            <button id="wtab-btn-3" type="button" class="welcome-tab-btn" data-wtab="3" role="tab" aria-selected="false">
+              <span class="wtab-top"><span id="welcome-config-step-num" class="wtab-num">3</span> <span id="wtab-label-3">Datos</span></span>
+              <span id="wtab-val-3" class="wtab-val">v = 20 m/s</span>
+            </button>
+          </nav>
+
+          <!-- CONTENIDO DE PESTAÑAS (Solo 1 pestaña visible a la vez = letra grande sin scroll infinito) -->
+          <div class="welcome-tab-stage">
+            <!-- PESTAÑA 1: Modalidad -->
+            <div id="welcome-step-modality" class="welcome-step-section welcome-tab-panel is-active" data-wtab-panel="1" role="tabpanel" aria-label="Paso 1: Elige la modalidad de juego">
+              <div class="welcome-step-header">
+                <span class="welcome-step-title">¿Cómo quieres jugar hoy?</span>
+              </div>
+              <div class="welcome-chase-grid">
+                <button type="button" class="welcome-chase-card is-active" data-mru-chase="solo">
+                  <div class="wc-head">
+                    <strong class="wc-title">Modo Solo · 1 Auto</strong>
+                    <span class="wc-tag is-solo">1 función</span>
+                  </div>
+                  <span class="wc-sub">Tú eliges el dato fijo y compruebas d = v·t, v = d/t o t = d/v en la pista.</span>
+                </button>
+                <button type="button" class="welcome-chase-card" data-mru-chase="pursuit_guided">
+                  <div class="wc-head">
+                    <strong class="wc-title">Persecución · Reto</strong>
+                    <span class="wc-tag is-pursuit">2 funciones</span>
+                  </div>
+                  <span class="wc-sub">Calcula con la fórmula en qué metro, segundo o velocidad te alcanza la patrulla.</span>
+                </button>
+                <button type="button" class="welcome-chase-card" data-mru-chase="pursuit_free">
+                  <div class="wc-head">
+                    <strong class="wc-title">Persecución Libre</strong>
+                    <span class="wc-tag is-free">Solo jugar</span>
+                  </div>
+                  <span class="wc-sub">Sin configurar nada: acelera y frena en vivo (↑/↓) para escapar de la patrulla.</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- PESTAÑA 2: Fórmula (Oculta automáticamente en Persecución Libre) -->
+            <div id="welcome-step-formula" class="welcome-step-section welcome-tab-panel" data-wtab-panel="2" role="tabpanel" aria-label="Paso 2: Elige qué fórmula del MRU quieres usar">
+              <div class="welcome-step-header">
+                <span class="welcome-step-title">Elige la fórmula que vas a usar</span>
+              </div>
+              <div class="welcome-focus-grid">
+                <button type="button" class="welcome-focus-card is-active" data-mru-focus="d">
+                  <div id="wf-katex-d" class="wf-katex-slot" aria-label="d igual a v por t">d = v · t</div>
+                  <strong class="wf-title">Distancia</strong>
+                  <span id="wf-sub-d" class="wf-sub">Eliges una velocidad fija y ves cómo avanza la distancia con el tiempo.</span>
+                  <span class="wf-prop-tag is-direct">Recta · d vs. t</span>
+                </button>
+                <button type="button" class="welcome-focus-card" data-mru-focus="v">
+                  <div id="wf-katex-v" class="wf-katex-slot" aria-label="v igual a d entre t">v = d / t</div>
+                  <strong class="wf-title">Velocidad</strong>
+                  <span id="wf-sub-v" class="wf-sub">Eliges distancia y tiempo objetivo; calculas qué velocidad necesita tu auto.</span>
+                  <span class="wf-prop-tag is-inverse">Reto de cálculo</span>
+                </button>
+                <button type="button" class="welcome-focus-card" data-mru-focus="t">
+                  <div id="wf-katex-t" class="wf-katex-slot" aria-label="t igual a d entre v">t = d / v</div>
+                  <strong class="wf-title">Tiempo</strong>
+                  <span id="wf-sub-t" class="wf-sub">Eliges la distancia fija por bloque; la velocidad sube y el tiempo baja.</span>
+                  <span class="wf-prop-tag is-inverse">Bloques · t vs. v</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- PESTAÑA 3: Datos exactos para la modalidad + fórmula elegidas -->
+            <div id="welcome-step-config" class="welcome-step-section welcome-tab-panel" data-wtab-panel="3" role="tabpanel">
+              <div class="welcome-step-header">
+                <span id="welcome-config-step-title" class="welcome-step-title">Elige tu velocidad fija (v)</span>
+              </div>
+
+              <!-- 3A. SOLO + d = v·t -->
+              <div id="welcome-solo-speed-config" class="welcome-solo-speed-config">
+                <div class="wpc-group">
+                  <span class="wpc-label is-solo-lbl">Tu velocidad fija (v):</span>
+                  <div class="wpc-pills">
+                    <button type="button" class="wpc-btn is-solo-btn" data-player-speed="10">10 m/s</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-player-speed="15">15 m/s</button>
+                    <button type="button" class="wpc-btn is-solo-btn is-active" data-player-speed="20">20 m/s</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-player-speed="25">25 m/s</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-player-speed="30">30 m/s</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-player-speed="40">40 m/s</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-player-speed="50">50 m/s</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-player-speed="60">60 m/s</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-player-speed="80">80 m/s</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-player-speed="100">100 m/s</button>
+                  </div>
+                </div>
+                <span class="wpc-hint">Tu auto mantendrá esta velocidad exacta mientras los letreros muestran la distancia y el tiempo.</span>
+              </div>
+
+              <!-- 3B. SOLO + v = d/t -->
+              <div id="welcome-solo-vel-config" class="welcome-solo-speed-config hidden">
+                <div class="wpc-row">
+                  <div class="wpc-group">
+                    <span class="wpc-label is-solo-lbl">1. Distancia fija a recorrer (d):</span>
+                    <div class="wpc-pills">
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="200">200 m</button>
+                      <button type="button" class="wpc-btn is-solo-btn is-active" data-solo-dist="400">400 m</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="600">600 m</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="800">800 m</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="1000">1000 m</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="1200">1200 m</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="1500">1500 m</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="2000">2000 m</button>
+                    </div>
+                  </div>
+                  <div class="wpc-group">
+                    <span class="wpc-label is-solo-lbl">2. Tiempo objetivo (t):</span>
+                    <div id="solo-vel-time-pills" class="wpc-pills">
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-vtime="40">40 s</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-vtime="20">20 s</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-vtime="16">16 s</button>
+                      <button type="button" class="wpc-btn is-solo-btn is-active" data-solo-vtime="10">10 s</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-vtime="8">8 s</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-vtime="5">5 s</button>
+                      <button type="button" class="wpc-btn is-solo-btn" data-solo-vtime="4">4 s</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="welcome-prediction-box is-solo-calc">
+                  <span id="solo-vel-prompt" class="wpred-title">🎯 Calcula v = d / t para llegar a 400 m en 10 s:</span>
+                  <label class="wpred-field">
+                    <span>Velocidad para tu auto (v):</span>
+                    <input id="solo-vel-speed-input" type="number" min="5" max="250" step="1" placeholder="Ej. 40" />
+                    <em>m/s</em>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 3C. SOLO + t = d/v -->
+              <div id="welcome-solo-time-config" class="welcome-solo-speed-config hidden">
+                <div class="wpc-group">
+                  <span class="wpc-label is-solo-lbl">Distancia fija de cada bloque (d):</span>
+                  <div class="wpc-pills">
+                    <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="200">200 m</button>
+                    <button type="button" class="wpc-btn is-solo-btn is-active" data-solo-dist="400">400 m</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="600">600 m</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="800">800 m</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="1000">1000 m</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="1200">1200 m</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="1500">1500 m</button>
+                    <button type="button" class="wpc-btn is-solo-btn" data-solo-dist="2000">2000 m</button>
+                  </div>
+                </div>
+                <span id="solo-time-ladder-hint" class="wpc-hint">En cada bloque de 400 m, tu velocidad sube y el tiempo baja en números exactos.</span>
+              </div>
+
+              <!-- 3D. PERSECUCIÓN RETO -->
+              <div id="welcome-pursuit-config" class="welcome-pursuit-config hidden">
+                <div class="wpc-row">
+                  <div class="wpc-group">
+                    <span id="wpc-player-speed-label" class="wpc-label is-player-lbl">Tu auto (v_J):</span>
+                    <div class="wpc-pills">
+                      <button type="button" class="wpc-btn is-player-btn" data-player-speed="10">10</button>
+                      <button type="button" class="wpc-btn is-player-btn" data-player-speed="15">15</button>
+                      <button type="button" class="wpc-btn is-player-btn is-active" data-player-speed="20">20</button>
+                      <button type="button" class="wpc-btn is-player-btn" data-player-speed="25">25</button>
+                      <button type="button" class="wpc-btn is-player-btn" data-player-speed="30">30</button>
+                      <button type="button" class="wpc-btn is-player-btn" data-player-speed="40">40</button>
+                      <button type="button" class="wpc-btn is-player-btn" data-player-speed="50">50</button>
+                      <button type="button" class="wpc-btn is-player-btn" data-player-speed="60">60 m/s</button>
+                    </div>
+                  </div>
+                  <div class="wpc-group">
+                    <span class="wpc-label">Tu ventaja (d₀):</span>
+                    <div class="wpc-pills">
+                      <button type="button" class="wpc-btn" data-pursuit-headstart="100">100 m</button>
+                      <button type="button" class="wpc-btn is-active" data-pursuit-headstart="200">200 m</button>
+                      <button type="button" class="wpc-btn" data-pursuit-headstart="300">300 m</button>
+                      <button type="button" class="wpc-btn" data-pursuit-headstart="400">400 m</button>
+                      <button type="button" class="wpc-btn" data-pursuit-headstart="600">600 m</button>
+                      <button type="button" class="wpc-btn" data-pursuit-headstart="800">800 m</button>
+                      <button type="button" class="wpc-btn" data-pursuit-headstart="1000">1000 m</button>
+                    </div>
+                  </div>
+                  <div id="wpc-police-speed-group" class="wpc-group">
+                    <span class="wpc-label">Policía (v_P):</span>
+                    <div class="wpc-pills">
+                      <button type="button" class="wpc-btn" data-pursuit-pspeed="15">15</button>
+                      <button type="button" class="wpc-btn" data-pursuit-pspeed="25">25</button>
+                      <button type="button" class="wpc-btn" data-pursuit-pspeed="30">30</button>
+                      <button type="button" class="wpc-btn is-active" data-pursuit-pspeed="40">40</button>
+                      <button type="button" class="wpc-btn" data-pursuit-pspeed="50">50</button>
+                      <button type="button" class="wpc-btn" data-pursuit-pspeed="60">60</button>
+                      <button type="button" class="wpc-btn" data-pursuit-pspeed="80">80</button>
+                      <button type="button" class="wpc-btn" data-pursuit-pspeed="100">100</button>
+                      <button type="button" class="wpc-btn" data-pursuit-pspeed="120">120 m/s</button>
+                    </div>
+                  </div>
+                  <div id="wpc-pursuit-target-time-group" class="wpc-group hidden">
+                    <span class="wpc-label">Tiempo meta (t):</span>
+                    <div class="wpc-pills">
+                      <button type="button" class="wpc-btn" data-pursuit-ttime="5">5 s</button>
+                      <button type="button" class="wpc-btn is-active" data-pursuit-ttime="10">10 s</button>
+                      <button type="button" class="wpc-btn" data-pursuit-ttime="20">20 s</button>
+                      <button type="button" class="wpc-btn" data-pursuit-ttime="25">25 s</button>
+                      <button type="button" class="wpc-btn" data-pursuit-ttime="50">50 s</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="welcome-prediction-box" class="welcome-prediction-box">
+                  <span id="wpred-prompt-title" class="wpred-title">🎯 Tu cálculo (d = v·t):</span>
+                  <label id="wpred-dist-wrap" class="wpred-field">
+                    <span>¿En qué metro te alcanza?</span>
+                    <input id="pred-dist-input" type="number" min="10" max="50000" step="10" placeholder="Ej. 400" />
+                    <em>m</em>
+                  </label>
+                  <label id="wpred-time-wrap" class="wpred-field hidden">
+                    <span>¿En qué segundo te alcanza?</span>
+                    <input id="pred-time-input" type="number" min="1" max="1000" step="1" placeholder="Ej. 10" />
+                    <em>s</em>
+                  </label>
+                  <label id="wpred-pvel-wrap" class="wpred-field hidden">
+                    <span id="wpred-pvel-label">Velocidad de la Policía (v_P):</span>
+                    <input id="pred-pvel-input" type="number" min="5" max="260" step="1" placeholder="Ej. 40" />
+                    <em>m/s</em>
+                  </label>
+                  <button id="btn-pred-never" type="button" class="wpred-never-btn">Nunca me alcanza</button>
+                </div>
+              </div>
+
+              <!-- 3E. PERSECUCIÓN LIBRE -->
+              <div id="welcome-free-ready-box" class="welcome-free-ready-box hidden">
+                <strong>🚓 ¡Persecución Arcade Dinámica!</strong>
+                <span>Esquiva con <strong>← / →</strong>, salta con <strong>ESPACIO</strong> y acelera o frena con <strong>↑ / ↓</strong>. <strong>¡Cuidado!</strong> Si chocas pierdes velocidad, la patrulla sube de <strong>Nivel de Alerta (1–5)</strong> y activa <strong>Turbo Policial</strong>; recoge círculos azules <strong>🔵</strong> para enfriar tu motor a alta velocidad.</span>
+              </div>
+
+              <!-- Controles claros en el paso de datos -->
+              <div class="welcome-controls-strip" aria-label="Controles del juego">
+                <span><kbd class="welcome-key">←</kbd><kbd class="welcome-key">→</kbd> Esquivar</span>
+                <span><kbd class="welcome-key">ESPACIO</kbd> Saltar</span>
+                <span id="welcome-ctrl-speed-strip"><kbd class="welcome-key">↑</kbd><kbd class="welcome-key">↓</kbd> <strong id="welcome-ctrl-speed-title">Velocidad guiada</strong></span>
+                <span><kbd class="welcome-key">P</kbd> Pausar</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="welcome-footer-row">
+            <button id="btn-welcome-prev" class="welcome-nav-btn hidden" type="button">← Atrás</button>
+            <button id="btn-welcome-next" class="welcome-nav-btn is-next" type="button">Siguiente →</button>
+            <button id="btn-welcome-start" class="welcome-start-btn" type="button">
+              <span id="welcome-start-text" class="welcome-start-text">EMPEZAR CARRERA</span>
+              <kbd id="welcome-enter-kbd" class="welcome-enter-kbd">ENTER ↵</kbd>
+              <span class="welcome-btn-progress-track" aria-hidden="true">
+                <span id="welcome-btn-progress-fill" class="welcome-btn-progress-fill"></span>
+              </span>
+            </button>
+            <button
+              id="btn-pwa-install-welcome"
+              class="welcome-pwa-btn"
+              type="button"
+              data-pwa-install-btn
+            >
+              <svg class="pwa-btn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span class="pwa-install-label">Instalar app</span>
+            </button>
+            <button
+              id="btn-eco-mode-welcome"
+              class="welcome-eco-btn is-eco"
+              type="button"
+              aria-pressed="true"
+              title="Alternar entre Ahorro de Batería (30 FPS, 1x GPU) y Calidad Máxima (60 FPS)"
+            >
+              <span class="eco-btn-icon" aria-hidden="true">🔋</span>
+              <span class="eco-btn-label">Ahorro de batería: ON</span>
+            </button>
+            <button
+              id="btn-manual-welcome"
+              class="welcome-eco-btn is-manual"
+              type="button"
+              title="Abrir Manual Profesional en HTML y descargar PDF"
+            >
+              <span aria-hidden="true">📖</span>
+              <span>Manual (HTML / PDF)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual Profesional Modal (HTML Viewer + Direct PDF & HTML Downloads) -->
+      <div
+        id="mru-manual-overlay"
+        class="welcome-dialog-overlay mru-manual-overlay hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mru-manual-title"
+      >
+        <div class="mru-manual-card">
+          <header class="mru-manual-header">
+            <div class="mru-manual-title-wrap">
+              <span class="mru-manual-eyebrow">DOCUMENTACIÓN OFICIAL · DESK RACER MRU</span>
+              <h2 id="mru-manual-title" class="mru-manual-title">Manual Profesional (HTML y PDF)</h2>
+            </div>
+            <div class="mru-manual-actions">
+              <a
+                href="/Manual_Desk_Racer_MRU.pdf"
+                download="Manual_Desk_Racer_MRU.pdf"
+                class="mru-manual-btn is-pdf"
+              >⬇ Descargar PDF</a>
+              <a
+                href="/manual.html"
+                download="Manual_Desk_Racer_MRU.html"
+                class="mru-manual-btn is-html"
+              >⬇ Descargar HTML</a>
+              <a
+                href="/manual.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mru-manual-btn"
+              >↗ Abrir HTML completo</a>
+              <button
+                id="btn-manual-close"
+                type="button"
+                class="mru-manual-close"
+                aria-label="Cerrar manual"
+              >✕ Cerrar</button>
+            </div>
+          </header>
+          <iframe
+            id="mru-manual-iframe"
+            class="mru-manual-iframe"
+            title="Manual profesional de Desk Racer en HTML"
+          ></iframe>
+        </div>
+      </div>
+
+      <!-- iOS Safari Guided Install Modal -->
+      <div id="pwa-ios-modal" class="welcome-dialog-overlay pwa-ios-modal hidden" role="dialog" aria-labelledby="pwa-ios-title">
+        <div class="welcome-dialog-card pwa-ios-card">
+          <h3 id="pwa-ios-title" class="pwa-ios-title">Instalar en iPhone / iPad</h3>
+          <p class="pwa-ios-copy">
+            1. Toca el botón <strong>Compartir</strong> en la barra inferior de Safari.<br />
+            2. Desliza y selecciona <strong>Agregar a inicio</strong> para abrir Desk Racer como app.
+          </p>
+          <button id="btn-pwa-ios-close" class="kin-btn pwa-ios-close" type="button">Entendido</button>
+        </div>
+      </div>
+
+      <!-- Offline Connectivity Indicator -->
+      <div id="pwa-offline-banner" class="pwa-offline-banner hidden" role="status" aria-live="polite">
+        Modo sin conexión · Usando datos en caché
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

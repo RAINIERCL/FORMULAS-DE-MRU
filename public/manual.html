@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manual Profesional · Desk Racer (MRU)</title>
+    <meta
+      name="description"
+      content="Manual oficial de usuario, docente y laboratorio de física MRU para Desk Racer · Cinemática."
+    />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-canvas: #f8fafc;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f1f5f9;
+        --bg-navy: #0f172a;
+        --border: #e2e8f0;
+        --border-strong: #cbd5e1;
+        --text-main: #0f172a;
+        --text-body: #334155;
+        --text-muted: #64748b;
+        --azure: #0284c7;
+        --azure-soft: #e0f2fe;
+        --amber: #b45309;
+        --amber-soft: #fef3c7;
+        --emerald: #047857;
+        --emerald-soft: #d1fae5;
+        --crimson: #dc2626;
+        --crimson-soft: #fee2e2;
+        --radius: 12px;
+        --radius-sm: 8px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 84px;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg-canvas);
+        color: var(--text-body);
+        font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        color: var(--text-main);
+        line-height: 1.22;
+        margin: 0;
+        text-wrap: balance;
+      }
+
+      code,
+      kbd,
+      .mono {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Top Bar (3-zone contract) */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(248, 250, 252, 0.94);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .topbar-inner {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 14px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+      }
+
+      .brand-wordmark {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 18px;
+        font-weight: 800;
+        color: var(--text-main);
+        text-decoration: none;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .topnav {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .topnav a {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        padding: 4px 0;
+        border-bottom: 2px solid transparent;
+        transition: color 0.16s ease, border-color 0.16s ease;
+      }
+
+      .topnav a:hover {
+        color: var(--text-main);
+        border-bottom-color: var(--azure);
+      }
+
+      .topbar-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 18px;
+        border-radius: 8px;
+        background: var(--bg-navy);
+        color: #ffffff;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 13.5px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        flex-shrink: 0;
+        transition: background 0.16s ease, transform 0.12s ease;
+      }
+
+      .topbar-cta:hover {
+        background: #1e293b;
+        transform: translateY(-1px);
+      }
+
+      /* Hero Banner */
+      .hero {
+        background: var(--bg-navy);
+        color: #e2e8f0;
+        border-bottom: 1px solid #1e293b;
+      }
+
+      .hero-inner {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 52px 24px 48px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+        gap: 36px;
+        align-items: center;
+      }
+
+      .hero-meta {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #7dd3fc;
+        margin-bottom: 12px;
+      }
+
+      .hero-title {
+        color: #ffffff;
+        font-size: clamp(2rem, 4vw, 3.1rem);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        margin-bottom: 16px;
+      }
+
+      .hero-lead {
+        font-size: 17px;
+        color: #cbd5e1;
+        max-width: 60ch;
+        margin: 0 0 28px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .btn-hero {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 20px;
+        border-radius: 9px;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid transparent;
+        white-space: nowrap;
+        transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+      }
+
+      .btn-hero:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn-hero.is-primary {
+        background: var(--azure);
+        color: #ffffff;
+      }
+
+      .btn-hero.is-primary:hover {
+        background: #0369a1;
+      }
+
+      .btn-hero.is-outline {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: rgba(148, 163, 184, 0.35);
+        color: #f8fafc;
+      }
+
+      .btn-hero.is-outline:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: #7dd3fc;
+      }
+
+      .hero-summary-card {
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: var(--radius);
+        padding: 20px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .hero-formula-mini {
+        background: rgba(30, 41, 59, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: var(--radius-sm);
+        padding: 14px 12px;
+        text-align: center;
+      }
+
+      .hero-formula-mini .eq {
+        display: block;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 18px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 6px;
+      }
+
+      .hero-formula-mini.is-d .eq {
+        color: #38bdf8;
+      }
+      .hero-formula-mini.is-v .eq {
+        color: #fbbf24;
+      }
+      .hero-formula-mini.is-t .eq {
+        color: #34d399;
+      }
+
+      .hero-formula-mini .lbl {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #f8fafc;
+      }
+
+      .hero-formula-mini .sub {
+        display: block;
+        font-size: 11.5px;
+        color: #94a3b8;
+        margin-top: 2px;
+      }
+
+      /* Main 2-Column Layout: Sticky TOC + Editorial Content */
+      .doc-shell {
+        max-width: 1220px;
+        margin: 0 auto;
+        padding: 40px 24px 72px;
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 44px;
+        align-items: start;
+      }
+
+      .toc-sidebar {
+        position: sticky;
+        top: 84px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 16px;
+      }
+
+      .toc-heading {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .toc-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .toc-list a {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 7px;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text-muted);
+        text-decoration: none;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+
+      .toc-list a:hover {
+        background: var(--bg-subtle);
+        color: var(--text-main);
+      }
+
+      .toc-list a.is-active {
+        background: var(--azure-soft);
+        color: #0369a1;
+      }
+
+      .toc-num {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        font-weight: 700;
+        opacity: 0.78;
+      }
+
+      /* Article Sections */
+      .doc-content {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 52px;
+      }
+
+      .doc-section {
+        scroll-margin-top: 84px;
+      }
+
+      .section-kicker {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--azure);
+        margin-bottom: 6px;
+      }
+
+      .section-title {
+        font-size: clamp(1.5rem, 2.6vw, 2rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 18px;
+      }
+
+      .prose {
+        max-width: 72ch;
+        color: var(--text-body);
+        margin: 0 0 18px;
+      }
+
+      .sub-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        margin: 26px 0 12px;
+        color: var(--text-main);
+      }
+
+      /* Grids & Cards (max 1 elevation, hairline borders, no border-l-4) */
+      .card-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin: 20px 0;
+      }
+
+      .card-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+        margin: 20px 0;
+      }
+
+      .info-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+      }
+
+      .info-card h4 {
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+
+      .info-card .meta-line {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--azure);
+        margin-bottom: 10px;
+      }
+
+      .info-card.is-amber .meta-line {
+        color: var(--amber);
+      }
+      .info-card.is-emerald .meta-line {
+        color: var(--emerald);
+      }
+      .info-card.is-crimson .meta-line {
+        color: var(--crimson);
+      }
+
+      .info-card p {
+        margin: 0;
+        font-size: 14.5px;
+        color: var(--text-body);
+      }
+
+      /* Clean Callouts (no thick left border) */
+      .callout {
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        border: 1px solid var(--border);
+        background: var(--bg-surface);
+        margin: 20px 0;
+      }
+
+      .callout.is-azure {
+        background: #f0f9ff;
+        border-color: #bae6fd;
+      }
+
+      .callout.is-amber {
+        background: #fffbeb;
+        border-color: #fde68a;
+      }
+
+      .callout.is-emerald {
+        background: #ecfdf5;
+        border-color: #a7f3d0;
+      }
+
+      .callout-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 6px;
+      }
+
+      .callout p {
+        margin: 0;
+        font-size: 14.5px;
+      }
+
+      /* Data Tables */
+      .table-wrap {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow-x: auto;
+        margin: 18px 0;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 14.5px;
+      }
+
+      th {
+        background: var(--bg-subtle);
+        color: var(--text-main);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      td {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      tr:last-child td {
+        border-bottom: none;
+      }
+
+      .num {
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      kbd {
+        display: inline-block;
+        padding: 2px 7px;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--text-main);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-strong);
+        border-radius: 5px;
+      }
+
+      /* SVG Figure Containers */
+      .figure-box {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 20px;
+        margin: 22px 0;
+      }
+
+      .figure-box figcaption {
+        margin-top: 12px;
+        font-size: 13.5px;
+        color: var(--text-muted);
+      }
+
+      .figure-svg {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      /* Interactive Pursuit Calculator inside Manual */
+      .sandbox-box {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius);
+        padding: 22px;
+        margin: 22px 0;
+      }
+
+      .sandbox-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin: 14px 0 18px;
+      }
+
+      .sandbox-field label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-main);
+        margin-bottom: 6px;
+      }
+
+      .sandbox-field input[type='range'] {
+        width: 100%;
+        accent-color: var(--azure);
+      }
+
+      .sandbox-result {
+        background: var(--bg-navy);
+        color: #f8fafc;
+        border-radius: var(--radius-sm);
+        padding: 14px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .sandbox-result strong {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 16px;
+        color: #38bdf8;
+      }
+
+      .bullet-list {
+        margin: 12px 0 18px;
+        padding-left: 20px;
+        max-width: 72ch;
+      }
+
+      .bullet-list li {
+        margin-bottom: 8px;
+      }
+
+      .doc-footer {
+        border-top: 1px solid var(--border);
+        background: var(--bg-surface);
+        padding: 28px 24px;
+        color: var(--text-muted);
+        font-size: 13.5px;
+      }
+
+      .doc-footer-inner {
+        max-width: 1220px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      /* Responsive */
+      @media (max-width: 960px) {
+        .hero-inner {
+          grid-template-columns: 1fr;
+        }
+        .doc-shell {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+        .toc-sidebar {
+          position: static;
+        }
+        .topnav {
+          display: none;
+        }
+        .card-grid-3,
+        .sandbox-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .card-grid-2,
+        .hero-summary-card {
+          grid-template-columns: 1fr;
+        }
+        .topbar-inner {
+          padding: 12px 16px;
+        }
+        .doc-shell {
+          padding: 24px 16px 48px;
+        }
+      }
+
+      /* Clean Print / Save-as-PDF Stylesheet */
+      @page {
+        size: letter;
+        margin: 15mm;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+          color: #0f172a;
+          font-size: 11pt;
+        }
+        .topbar,
+        .toc-sidebar,
+        .hero-actions,
+        .no-print {
+          display: none !important;
+        }
+        .hero {
+          background: #0f172a !important;
+          -webkit-print-color-adjust: exact;
+          print-color-adjust: exact;
+          padding: 0;
+        }
+        .hero-inner {
+          padding: 24px;
+          grid-template-columns: 1fr;
+        }
+        .doc-shell {
+          display: block;
+          padding: 18px 0;
+        }
+        .info-card,
+        .table-wrap,
+        .figure-box,
+        .callout,
+        .sandbox-box {
+          break-inside: avoid;
+        }
+        .doc-section {
+          break-before: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Top Navigation Bar (Strict 3-Zone Contract) -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#inicio" class="brand-wordmark">Desk Racer · Manual</a>
+
+        <nav class="topnav" aria-label="Navegación principal del manual">
+          <a href="#modalidades">Modalidades</a>
+          <a href="#formulas">Fórmulas</a>
+          <a href="#controles">Controles</a>
+          <a href="#graficas">Gráficas</a>
+          <a href="#pwa">Ahorro y PWA</a>
+        </nav>
+
+        <a href="/Manual_Desk_Racer_MRU.pdf" download="Manual_Desk_Racer_MRU.pdf" class="topbar-cta">
+          Descargar PDF
+        </a>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="inicio" class="hero">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-meta">Documentación Oficial · Física Secundaria (2º y 3º) · Autopista MRU</div>
+          <h1 class="hero-title">Manual Profesional de Usuario y Docente</h1>
+          <p class="hero-lead">
+            Guía completa de operación, física del Movimiento Rectilíneo Uniforme, persecución policial,
+            gráficas interactivas con zoom y proyección en cañón, modo ahorro de batería e instalación PWA.
+          </p>
+          <div class="hero-actions">
+            <a
+              href="/Manual_Desk_Racer_MRU.pdf"
+              download="Manual_Desk_Racer_MRU.pdf"
+              class="btn-hero is-primary"
+            >
+              Descargar Manual PDF
+            </a>
+            <a
+              href="/manual.html"
+              download="Manual_Desk_Racer_MRU.html"
+              class="btn-hero is-outline"
+            >
+              Descargar HTML
+            </a>
+            <button type="button" id="btn-print-manual" class="btn-hero is-outline">
+              Imprimir / Guardar PDF
+            </button>
+            <a href="/" class="btn-hero is-outline">Volver al Juego</a>
+          </div>
+        </div>
+
+        <div class="hero-summary-card" aria-label="Las tres fórmulas del MRU">
+          <div class="hero-formula-mini is-d">
+            <span class="eq">d = v · t</span>
+            <span class="lbl">Distancia</span>
+            <span class="sub">Proporción directa</span>
+          </div>
+          <div class="hero-formula-mini is-v">
+            <span class="eq">v = d / t</span>
+            <span class="lbl">Velocidad</span>
+            <span class="sub">Reto de cálculo</span>
+          </div>
+          <div class="hero-formula-mini is-t">
+            <span class="eq">t = d / v</span>
+            <span class="lbl">Tiempo</span>
+            <span class="sub">Proporción inversa</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Layout -->
+    <div class="doc-shell">
+      <aside class="toc-sidebar" aria-label="Tabla de contenidos">
+        <div class="toc-heading">Contenido del Manual</div>
+        <ul class="toc-list">
+          <li><a href="#introduccion"><span class="toc-num">01</span> Arranque rápido</a></li>
+          <li><a href="#modalidades"><span class="toc-num">02</span> Tres modalidades</a></li>
+          <li><a href="#formulas"><span class="toc-num">03</span> Fórmulas y tablas</a></li>
+          <li><a href="#controles"><span class="toc-num">04</span> Controles y cámaras</a></li>
+          <li><a href="#arcade"><span class="toc-num">05</span> Vidas y persecución libre</a></li>
+          <li><a href="#graficas"><span class="toc-num">06</span> Gráficas y cañón</a></li>
+          <li><a href="#pwa"><span class="toc-num">07</span> Batería y PWA</a></li>
+          <li><a href="#docente"><span class="toc-num">08</span> Guía para docentes</a></li>
+        </ul>
+      </aside>
+
+      <main class="doc-content">
+        <!-- 01 -->
+        <section id="introduccion" class="doc-section">
+          <div class="section-kicker">01. Introducción y Arranque Rápido</div>
+          <h2 class="section-title">Laboratorio 3D de Cinemática sobre Escritorio</h2>
+          <p class="prose">
+            <strong>Desk Racer · Cinemática</strong> convierte un escritorio escolar en escala 1:87 en una
+            autopista recta de tres carriles gobernada por las ecuaciones exactas del Movimiento Rectilíneo
+            Uniforme (MRU). Cada tramo mantiene velocidad constante para que la distancia, el tiempo y la
+            velocidad coincidan con exactitud matemática tanto en la pista 3D como en las gráficas.
+          </p>
+
+          <div class="card-grid-3">
+            <article class="info-card">
+              <div class="meta-line">Paso 1 · Pestaña Modalidad</div>
+              <h4>Elige cómo jugar</h4>
+              <p>
+                Selecciona entre <strong>Modo Solo · 1 Auto</strong>, <strong>Persecución · Reto</strong> o
+                <strong>Persecución Libre</strong> según la dinámica de tu clase o partida.
+              </p>
+            </article>
+            <article class="info-card is-amber">
+              <div class="meta-line">Paso 2 · Pestaña Fórmula</div>
+              <h4>Selecciona la incógnita</h4>
+              <p>
+                En Modo Solo y Persecución · Reto eliges trabajar con <code>d = v·t</code>,
+                <code>v = d/t</code> o <code>t = d/v</code>. En Persecución Libre entras directo a pista.
+              </p>
+            </article>
+            <article class="info-card is-emerald">
+              <div class="meta-line">Paso 3 · Pestaña Datos</div>
+              <h4>Define valores e inicia</h4>
+              <p>
+                Fija velocidad, distancia de bloque, ventaja policial o tu pronóstico numérico y presiona
+                <strong>EMPEZAR CARRERA</strong> (<kbd>Enter</kbd>).
+              </p>
+            </article>
+          </div>
+
+          <div class="callout is-azure">
+            <div class="callout-title">Carga inicial de modelos 3D y caché sin conexión</div>
+            <p>
+              La primera vez que abres la aplicación, el botón principal muestra el avance porcentual mientras
+              descarga los tres modelos 3D (escritorio, auto y habitación). Gracias al Service Worker PWA,
+              las siguientes aperturas cargan al instante desde la caché local, incluso sin internet.
+            </p>
+          </div>
+        </section>
+
+        <!-- 02 -->
+        <section id="modalidades" class="doc-section">
+          <div class="section-kicker">02. Modalidades de Juego</div>
+          <h2 class="section-title">Solo, Persecución · Reto y Persecución Libre</h2>
+          <p class="prose">
+            Todo el flujo parte de un único Menú Principal de tres pestañas. Cada modalidad modifica las reglas
+            de velocidad y el tipo de gráfica analizada al concluir la carrera.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Modalidad</th>
+                  <th>Vehículos</th>
+                  <th>Comportamiento de Velocidad</th>
+                  <th>Propósito Didáctico / Lúdico</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Modo Solo · 1 Auto</strong></td>
+                  <td>1 (Jugador)</td>
+                  <td>Fija por fórmula o por bloque exacto.</td>
+                  <td>Verificar proporción directa (<code>d = v·t</code>), resolver retos (<code>v = d/t</code>) o comprobar proporción inversa (<code>t = d/v</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Persecución · Reto</strong></td>
+                  <td>2 (Jugador + Patrulla)</td>
+                  <td>Constante en ambos vehículos durante todo el trayecto.</td>
+                  <td>Predecir en qué metro, segundo o con qué velocidad ocurre el alcance y validar el resultado.</td>
+                </tr>
+                <tr>
+                  <td><strong>Persecución Libre</strong></td>
+                  <td>2 (Jugador + Patrulla)</td>
+                  <td>Dinámica en vivo (<kbd>↑</kbd> / <kbd>↓</kbd> o botones) de 10 a 120 m/s.</td>
+                  <td>Escapar de una patrulla con niveles de alerta (1–5) y turbo mientras cada cambio de marcha queda graficado.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="sub-title">Cartel Persistente de Veredicto (Ganaste / Perdiste)</h3>
+          <p class="prose">
+            En <strong>Persecución · Reto</strong>, la partida no se corta por un cronómetro arbitrario: la
+            patrulla persigue al jugador hasta alcanzarlo en el punto exacto de intersección (<code>t*</code>,
+            <code>d*</code>) o se notifica si nunca podrá alcanzarlo (cuando <code>v_P ≤ v_J</code>). Al
+            concluir aparece el veredicto comparando tu pronóstico frente al dato real de la pista; este cartel
+            permanece fijo en pantalla hasta que pulses <strong>Ver Gráfica y Análisis</strong>,
+            <strong>Jugar de Nuevo</strong> o <strong>Menú Principal</strong>.
+          </p>
+        </section>
+
+        <!-- 03 -->
+        <section id="formulas" class="doc-section">
+          <div class="section-kicker">03. Fórmulas MRU y Proporcionalidad</div>
+          <h2 class="section-title">Ecuaciones Exactas y Divisores Enteros</h2>
+          <p class="prose">
+            Para evitar decimales confusos durante la clase, el simulador utiliza tablas de divisores exactos en
+            bloques de <code>200 m</code> a <code>2000 m</code>. Así, tanto el tiempo como la velocidad y la
+            distancia resultan en números enteros claros para cálculo mental.
+          </p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Fórmula</th>
+                  <th>Dato Constante</th>
+                  <th>Variable que Cambia</th>
+                  <th>Geometría de la Gráfica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="num"><strong>d = v · t</strong></td>
+                  <td>Velocidad <code>v</code> fija (10 a 100 m/s).</td>
+                  <td>Tiempo <code>t</code> en segundos.</td>
+                  <td>Recta desde el origen cuya pendiente es <code>m = v</code> (Proporción Directa).</td>
+                </tr>
+                <tr>
+                  <td class="num"><strong>v = d / t</strong></td>
+                  <td>Distancia fija de bloque y tiempo meta <code>t</code>.</td>
+                  <td>Velocidad calculada por el alumno.</td>
+                  <td>Si <code>v</code> coincide con <code>d/t</code>, llegas en el segundo exacto del reto.</td>
+                </tr>
+                <tr>
+                  <td class="num"><strong>t = d / v</strong></td>
+                  <td>Distancia fija idéntica por bloque (ej. 400 m).</td>
+                  <td>Velocidad <code>v</code> sube en cada bloque.</td>
+                  <td>Hipérbola decreciente donde <code>v · t = d</code> es constante (Proporción Inversa).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Inline SVG: 3 Kinematics Graphs -->
+          <figure class="figure-box">
+            <svg class="figure-svg" viewBox="0 0 840 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tres gráficas del MRU: proporción directa, proporción inversa e intersección de persecución">
+              <!-- Panel 1: Directa -->
+              <rect x="4" y="4" width="266" height="232" rx="10" fill="#ffffff" stroke="#e2e8f0" />
+              <text x="18" y="28" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800" fill="#0284c7">1. Directa: d = v · t</text>
+              <line x1="42" y1="200" x2="246" y2="200" stroke="#334155" stroke-width="1.6" />
+              <line x1="42" y1="200" x2="42" y2="48" stroke="#334155" stroke-width="1.6" />
+              <line x1="42" y1="200" x2="232" y2="62" stroke="#0284c7" stroke-width="2.8" />
+              <line x1="112" y1="149" x2="184" y2="149" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
+              <line x1="184" y1="149" x2="184" y2="97" stroke="#d97706" stroke-width="1.6" stroke-dasharray="4 3" />
+              <circle cx="112" cy="149" r="4" fill="#0284c7" stroke="#ffffff" stroke-width="1.5" />
+              <circle cx="184" cy="97" r="4" fill="#0284c7" stroke="#ffffff" stroke-width="1.5" />
+              <text x="136" y="165" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#b45309">Δt</text>
+              <text x="190" y="126" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#b45309">Δd</text>
+              <text x="72" y="80" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700" fill="#0284c7">pendiente = v</text>
+              <text x="224" y="218" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748b">t (s)</text>
+              <text x="14" y="56" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748b">d</text>
+
+              <!-- Panel 2: Inversa -->
+              <rect x="287" y="4" width="266" height="232" rx="10" fill="#ffffff" stroke="#e2e8f0" />
+              <text x="301" y="28" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800" fill="#047857">2. Inversa: t = d / v</text>
+              <line x1="325" y1="200" x2="529" y2="200" stroke="#334155" stroke-width="1.6" />
+              <line x1="325" y1="200" x2="325" y2="48" stroke="#334155" stroke-width="1.6" />
+              <path d="M 346 62 Q 375 154 518 184" fill="none" stroke="#059669" stroke-width="2.8" />
+              <circle cx="356" cy="90" r="4" fill="#059669" stroke="#ffffff" stroke-width="1.5" />
+              <circle cx="395" cy="144" r="4" fill="#059669" stroke="#ffffff" stroke-width="1.5" />
+              <circle cx="468" cy="175" r="4" fill="#059669" stroke="#ffffff" stroke-width="1.5" />
+              <text x="410" y="92" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#047857">v · t = d (fija)</text>
+              <text x="492" y="218" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748b">v (m/s)</text>
+              <text x="298" y="56" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748b">t</text>
+
+              <!-- Panel 3: Persecucion -->
+              <rect x="570" y="4" width="266" height="232" rx="10" fill="#ffffff" stroke="#e2e8f0" />
+              <text x="584" y="28" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="800" fill="#dc2626">3. Persecución: Alcance</text>
+              <line x1="608" y1="200" x2="812" y2="200" stroke="#334155" stroke-width="1.6" />
+              <line x1="608" y1="200" x2="608" y2="48" stroke="#334155" stroke-width="1.6" />
+              <line x1="608" y1="150" x2="804" y2="78" stroke="#0284c7" stroke-width="2.5" />
+              <line x1="608" y1="200" x2="778" y2="54" stroke="#dc2626" stroke-width="2.5" />
+              <line x1="726" y1="99" x2="726" y2="200" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3" />
+              <line x1="608" y1="99" x2="726" y2="99" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3" />
+              <circle cx="726" cy="99" r="5" fill="#f59e0b" stroke="#0f172a" stroke-width="1.8" />
+              <text x="614" y="143" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#0284c7">d₀</text>
+              <text x="642" y="186" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="700" fill="#dc2626">Patrulla</text>
+              <text x="734" y="95" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0f172a">(t*, d*)</text>
+              <text x="790" y="218" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748b">t (s)</text>
+              <text x="582" y="56" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#64748b">d</text>
+            </svg>
+            <figcaption>
+              Comparativa gráfica de las tres situaciones: recta directa con pendiente igual a velocidad, hipérbola
+              inversa de área constante e intersección de dos móviles en persecución.
+            </figcaption>
+          </figure>
+
+          <!-- Interactive Pursuit Simulator Calculator -->
+          <div class="sandbox-box no-print" aria-label="Comprobador interactivo de persecución">
+            <h3 class="sub-title" style="margin-top: 0;">Simulador Rápido de Alcance Policial (Persecución · Reto)</h3>
+            <p class="prose" style="margin-bottom: 10px;">
+              Ajusta los valores para comprobar al instante cuándo y en qué metro ocurre la intersección
+              <code>t* = d₀ / (vₚ - vⱼ)</code>.
+            </p>
+            <div class="sandbox-grid">
+              <div class="sandbox-field">
+                <label for="calc-d0">Ventaja inicial d₀: <span id="val-calc-d0" class="mono">200 m</span></label>
+                <input id="calc-d0" type="range" min="100" max="1000" step="100" value="200" />
+              </div>
+              <div class="sandbox-field">
+                <label for="calc-vj">Tu auto vⱼ: <span id="val-calc-vj" class="mono">20 m/s</span></label>
+                <input id="calc-vj" type="range" min="10" max="60" step="5" value="20" />
+              </div>
+              <div class="sandbox-field">
+                <label for="calc-vp">Patrulla vₚ: <span id="val-calc-vp" class="mono">40 m/s</span></label>
+                <input id="calc-vp" type="range" min="15" max="120" step="5" value="40" />
+              </div>
+            </div>
+            <div class="sandbox-result">
+              <span id="calc-formula-line" class="mono">t* = 200 / (40 - 20) = 10.0 s</span>
+              <strong id="calc-verdict-line">Alcance en t* = 10.0 s · d* = 400 m</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 -->
+        <section id="controles" class="doc-section">
+          <div class="section-kicker">04. Controles, Cámaras 3D y Audio</div>
+          <h2 class="section-title">Teclado, Controles Táctiles y Cuatro Vistas</h2>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Acción</th>
+                  <th>Teclado (PC / Mac)</th>
+                  <th>Móvil / Tablet</th>
+                  <th>Detalles</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Cambiar de carril</strong></td>
+                  <td><kbd>A</kbd> / <kbd>D</kbd> o <kbd>←</kbd> / <kbd>→</kbd></td>
+                  <td>Botones <strong>IZQ</strong> y <strong>DER</strong></td>
+                  <td>Desplazamiento lateral fluido entre los 3 carriles de la autopista.</td>
+                </tr>
+                <tr>
+                  <td><strong>Saltar barreras</strong></td>
+                  <td><kbd>Espacio</kbd></td>
+                  <td>Botón central <strong>SALTAR</strong></td>
+                  <td>Salta barreras bajas naranjas sin modificar la velocidad horizontal.</td>
+                </tr>
+                <tr>
+                  <td><strong>Acelerar / Frenar</strong></td>
+                  <td><kbd>W</kbd> / <kbd>S</kbd> o <kbd>↑</kbd> / <kbd>↓</kbd></td>
+                  <td>Barra inferior <strong>+ Acelerar / −</strong></td>
+                  <td>Habilitado exclusivamente en <strong>Persecución Libre</strong> (10 a 120 m/s).</td>
+                </tr>
+                <tr>
+                  <td><strong>Vistas de cámara</strong></td>
+                  <td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td>
+                  <td>Barra superior de cámaras</td>
+                  <td>1 Persecución, 2 Cabina, 3 Escritorio (órbita libre), 4 Dron.</td>
+                </tr>
+                <tr>
+                  <td><strong>Pausa / Audio</strong></td>
+                  <td><kbd>P</kbd> o <kbd>Esc</kbd> · <kbd>M</kbd></td>
+                  <td>Botón <strong>Pausa</strong> e icono altavoz</td>
+                  <td>Audio 100% sintetizado por Web Audio API sin descargas extra.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card-grid-2">
+            <article class="info-card">
+              <div class="meta-line">Cámaras 1 y 2 · Inmersión</div>
+              <h4>Persecución y Cabina</h4>
+              <p>
+                <strong>Persecución (1)</strong> ajusta dinámicamente el campo de visión según la velocidad y abre
+                el ángulo si la patrulla está a menos de 20 m. <strong>Cabina (2)</strong> sitúa la cámara al ras
+                del asfalto con visera de casco.
+              </p>
+            </article>
+            <article class="info-card is-emerald">
+              <div class="meta-line">Cámaras 3 y 4 · Proyección</div>
+              <h4>Escritorio y Dron</h4>
+              <p>
+                <strong>Escritorio (3)</strong> permite rotar libremente sobre todo el diorama del cuarto y el
+                escritorio. <strong>Dron (4)</strong> ofrece una vista aérea lateral ideal para proyectar metas.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 05 -->
+        <section id="arcade" class="doc-section">
+          <div class="section-kicker">05. Sistema Arcade y Persecución Libre</div>
+          <h2 class="section-title">Obstáculos, Bonos y Mecánicas de Presión Policial</h2>
+
+          <figure class="figure-box">
+            <svg class="figure-svg" viewBox="0 0 840 164" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema de la autopista de tres carriles con patrulla, jugador, barrera, anillo azul, muro y corazón verde">
+              <rect x="2" y="2" width="836" height="160" rx="12" fill="#0f172a" />
+              <rect x="20" y="34" width="800" height="96" rx="8" fill="#1e293b" stroke="#475569" />
+              <line x1="20" y1="66" x2="820" y2="66" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="14 10" />
+              <line x1="20" y1="98" x2="820" y2="98" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="14 10" />
+
+              <!-- Police -->
+              <rect x="46" y="42" width="58" height="18" rx="4" fill="#f8fafc" stroke="#ef4444" stroke-width="2" />
+              <rect x="70" y="44" width="12" height="14" fill="#0284c7" />
+              <text x="48" y="26" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#fca5a5">Patrulla</text>
+
+              <!-- Player -->
+              <rect x="190" y="73" width="58" height="18" rx="4" fill="#0284c7" stroke="#ffffff" stroke-width="1.8" />
+              <text x="192" y="26" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#7dd3fc">Jugador</text>
+
+              <!-- Barrier -->
+              <rect x="348" y="71" width="14" height="22" rx="2" fill="#f59e0b" stroke="#ffffff" stroke-width="1.4" />
+              <text x="308" y="148" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#fde68a">Barrera (Espacio)</text>
+
+              <!-- Ring -->
+              <circle cx="496" cy="50" r="10" fill="none" stroke="#38bdf8" stroke-width="3.5" />
+              <text x="444" y="26" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#7dd3fc">+150 · Enfría</text>
+
+              <!-- High Wall / Drone -->
+              <rect x="614" y="102" width="16" height="22" rx="2" fill="#dc2626" stroke="#ffffff" stroke-width="1.4" />
+              <text x="570" y="148" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#fca5a5">Muro / Dron (-1 vida)</text>
+
+              <!-- Heart -->
+              <circle cx="748" cy="82" r="10" fill="#10b981" stroke="#ffffff" stroke-width="1.8" />
+              <text x="716" y="26" font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#6ee7b7">+1 Vida</text>
+            </svg>
+            <figcaption>
+              Elementos sobre los 3 carriles: barreras bajas saltables, muros altos y drones que restan 1 vida,
+              círculos azules con combo y enfriamiento, y corazones verdes cada 5 tramos (~1,000 m).
+            </figcaption>
+          </figure>
+
+          <ul class="bullet-list">
+            <li><strong>5 Vidas iniciales:</strong> cada impacto con obstáculo descuenta 1 vida. En <em>Solo</em> y <em>Persecución · Reto</em> tu velocidad permanece constante para respetar el MRU.</li>
+            <li><strong>Saltos y Círculos Azules:</strong> saltar una barrera baja o tomar un círculo azul suma <code>+150 × combo</code> puntos (con indicador flotante). Cada 4 círculos seguidos aumenta el combo hasta <code>x5</code>.</li>
+            <li><strong>Corazones Verdes:</strong> aparecen cada 5 tramos para recuperar <code>+1 vida</code> (o sumar <code>+300 × combo</code> si ya tienes 5/5).</li>
+          </ul>
+
+          <h3 class="sub-title">Reglas Tácticas Exclusivas de Persecución Libre</h3>
+          <div class="card-grid-2">
+            <article class="info-card is-crimson">
+              <div class="meta-line">Presión del Jugador</div>
+              <h4>Desaceleración y Sobrecalentamiento</h4>
+              <p>
+                Chocar contra un obstáculo reduce tu velocidad <strong>2 marchas</strong> (mínimo 15 m/s) y
+                bloquea acelerar por 1.3 s. Conducir a ≥ 100 m/s por 7.5 s recalienta el motor y te baja a
+                80 m/s; recoge <strong>círculos azules</strong> para enfriar 3.5 s del medidor.
+              </p>
+            </article>
+            <article class="info-card is-amber">
+              <div class="meta-line">Presión Policial</div>
+              <h4>Niveles de Alerta (1–5) y Turbo</h4>
+              <p>
+                La patrulla escala su velocidad base de 40 m/s hasta 55, 70, 90 y 105 m/s según el tiempo y la
+                distancia. Además activa impulsos de <strong>Turbo Policial</strong> durante 5.5 s (hasta
+                135 m/s) que quedan marcados como nuevos tramos en las gráficas.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <!-- 06 -->
+        <section id="graficas" class="doc-section">
+          <div class="section-kicker">06. Gráficas Interactivas y Modo Cañón</div>
+          <h2 class="section-title">Lectura Matemática en Vivo y Pantalla Completa</h2>
+          <p class="prose">
+            Tanto el panel flotante durante la carrera como la ventana final de análisis ofrecen herramientas de
+            inspección diseñadas para leerse con nitidez en computadora, teléfono celular o proyector de aula.
+          </p>
+
+          <ul class="bullet-list">
+            <li><strong>Zoom y Desplazamiento Natural:</strong> gira la rueda del ratón o pellizca con dos dedos en celular para acercar hasta 10x. Arrastra para moverte por los ejes y haz doble clic para volver a 1:1 (también disponibles botones <code>Zoom +</code>, <code>Zoom −</code> y <code>1:1</code>).</li>
+            <li><strong>Marcador de Coordenadas (x, y):</strong> haz clic o toca cualquier punto de la gráfica para fijar un pin con sus coordenadas exactas y verificar valores sin adivinar.</li>
+            <li><strong>Modo Proyectar · Cañón:</strong> abre la gráfica a pantalla completa con tipografía de alto contraste, selector entre <strong>Fondo Blanco</strong> (ideal para salones iluminados) y <strong>Fondo Oscuro</strong>, más deslizador segundo a segundo.</li>
+            <li><strong>Modo Reto (Ocultar v):</strong> oculta los valores numéricos de velocidad y respuestas en pantalla para que el grupo los deduzca leyendo los ejes y los tramos.</li>
+          </ul>
+        </section>
+
+        <!-- 07 -->
+        <section id="pwa" class="doc-section">
+          <div class="section-kicker">07. Ahorro de Batería e Instalación PWA</div>
+          <h2 class="section-title">Bajo Consumo Energético y Uso sin Conexión</h2>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Función</th>
+                  <th>Estado Inicial</th>
+                  <th>Cómo funciona</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Modo Ahorro de Batería</strong></td>
+                  <td>Activado (ON)</td>
+                  <td>Establece límite de 30 FPS, resolución nativa 1x y render de una sola pasada sin sombras dinámicas ni posproceso pesado. Puede alternarse a Calidad (60 FPS) en cualquier momento.</td>
+                </tr>
+                <tr>
+                  <td><strong>Suspensión en Reposo (Zero-Idle)</strong></td>
+                  <td>Automático</td>
+                  <td>Detiene por completo la renderización GPU (0 FPS) mientras está abierto el Menú Principal, Pausa, Veredicto, Gráfica, Manual, pestaña oculta o auto quieto.</td>
+                </tr>
+                <tr>
+                  <td><strong>Instalación PWA (PC / Android)</strong></td>
+                  <td>Botón Instalar app</td>
+                  <td>Visible en el Menú Principal y esquina superior derecha; instala el juego en el escritorio o cajón de apps como aplicación independiente.</td>
+                </tr>
+                <tr>
+                  <td><strong>Instalación en iPhone / iPad</strong></td>
+                  <td>Guía Safari iOS</td>
+                  <td>Toca el botón <strong>Instalar en iOS</strong> para abrir la guía paso a paso (<em>Compartir → Agregar a inicio</em>). Funciona offline con Service Worker.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 08 -->
+        <section id="docente" class="doc-section">
+          <div class="section-kicker">08. Guía Rápida para el Docente</div>
+          <h2 class="section-title">Tres Actividades de 15 Minutos para Aula</h2>
+
+          <div class="callout is-azure">
+            <div class="callout-title">Actividad 1 · Pendiente como Velocidad (d = v · t)</div>
+            <p>
+              Configura <strong>Modo Solo</strong> con <code>d = v·t</code> y <code>v = 20 m/s</code>. Pide al
+              grupo anticipar la distancia a los 5 s y 10 s. Al llegar a 200 m abre la gráfica en Pantalla
+              Completa con Fondo Blanco, activa <strong>Modo Reto</strong>, coloca dos puntos con clic sobre la
+              recta y guía al grupo para calcular <code>(d₂ - d₁) / (t₂ - t₁)</code>.
+            </p>
+          </div>
+
+          <div class="callout is-emerald">
+            <div class="callout-title">Actividad 2 · Proporcionalidad Inversa (t = d / v)</div>
+            <p>
+              Elige <strong>Modo Solo</strong> con <code>t = d/v</code> y bloque de <code>400 m</code>. Deja que
+              el auto complete bloques a 10, 20, 40 y 80 m/s. Proyecta la hipérbola y la pestaña
+              <strong>Tabla de datos</strong> para demostrar que duplicar la velocidad reduce el tiempo a la
+              mitad y el producto <code>v × t</code> permanece siempre en 400 m.
+            </p>
+          </div>
+
+          <div class="callout is-amber">
+            <div class="callout-title">Actividad 3 · Encuentro de Dos Móviles (Persecución · Reto)</div>
+            <p>
+              Selecciona <strong>Persecución · Reto</strong> con ventaja <code>d₀ = 300 m</code>, jugador
+              <code>vⱼ = 20 m/s</code> y patrulla <code>vₚ = 50 m/s</code>. Antes de pulsar Iniciar, cada equipo
+              calcula <code>t* = 300 / (50 - 20) = 10 s</code> y <code>d* = 500 m</code>, ingresa su
+              pronóstico, observa la captura en 3D y verifica el cruce de rectas haciendo zoom en el punto de
+              intersección.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="doc-footer">
+      <div class="doc-footer-inner">
+        <span>Desk Racer · Cinemática — Manual Profesional de Usuario y Laboratorio MRU</span>
+        <span>Disponible en HTML interactivo, versión imprimible y PDF descargable sin conexión</span>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        var printBtn = document.getElementById('btn-print-manual');
+        if (printBtn) {
+          printBtn.addEventListener('click', function () {
+            window.print();
+          });
+        }
+
+        // Interactive Pursuit Calculator
+        var d0El = document.getElementById('calc-d0');
+        var vjEl = document.getElementById('calc-vj');
+        var vpEl = document.getElementById('calc-vp');
+        var valD0 = document.getElementById('val-calc-d0');
+        var valVj = document.getElementById('val-calc-vj');
+        var valVp = document.getElementById('val-calc-vp');
+        var formulaLine = document.getElementById('calc-formula-line');
+        var verdictLine = document.getElementById('calc-verdict-line');
+
+        function updateCalc() {
+          if (!d0El || !vjEl || !vpEl) return;
+          var d0 = Number(d0El.value);
+          var vj = Number(vjEl.value);
+          var vp = Number(vpEl.value);
+          if (valD0) valD0.textContent = d0 + ' m';
+          if (valVj) valVj.textContent = vj + ' m/s';
+          if (valVp) valVp.textContent = vp + ' m/s';
+
+          if (vp <= vj) {
+            if (formulaLine) {
+              formulaLine.textContent = 'vₚ (' + vp + ' m/s) ≤ vⱼ (' + vj + ' m/s) → Sin cruce';
+            }
+            if (verdictLine) {
+              verdictLine.textContent = 'La patrulla nunca alcanza al jugador';
+              verdictLine.style.color = '#34d399';
+            }
+          } else {
+            var rel = vp - vj;
+            var tCatch = d0 / rel;
+            var dCatch = vp * tCatch;
+            if (formulaLine) {
+              formulaLine.textContent =
+                't* = ' + d0 + ' / (' + vp + ' - ' + vj + ') = ' + tCatch.toFixed(1) + ' s';
+            }
+            if (verdictLine) {
+              verdictLine.textContent =
+                'Alcance en t* = ' + tCatch.toFixed(1) + ' s · d* = ' + Math.round(dCatch) + ' m';
+              verdictLine.style.color = '#38bdf8';
+            }
+          }
+        }
+
+        if (d0El && vjEl && vpEl) {
+          d0El.addEventListener('input', updateCalc);
+          vjEl.addEventListener('input', updateCalc);
+          vpEl.addEventListener('input', updateCalc);
+          updateCalc();
+        }
+
+        // Scrollspy for Sidebar TOC
+        var tocLinks = Array.from(document.querySelectorAll('.toc-list a'));
+        var sections = tocLinks
+          .map(function (a) {
+            var id = a.getAttribute('href');
+            return id ? document.querySelector(id) : null;
+          })
+          .filter(Boolean);
+
+        if ('IntersectionObserver' in window && sections.length > 0) {
+          var observer = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  var targetHref = '#' + entry.target.id;
+                  tocLinks.forEach(function (link) {
+                    link.classList.toggle('is-active', link.getAttribute('href') === targetHref);
+                  });
+                }
+              });
+            },
+            { rootMargin: '-20% 0px -65% 0px', threshold: 0.05 }
+          );
+          sections.forEach(function (sec) {
+            observer.observe(sec);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
